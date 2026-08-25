@@ -1,0 +1,38 @@
+name: Build TMetric Lite Stock Universal2
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          chmod +x build-intel.yml.sh
+          ./build-intel.yml.sh
+
+      - name: Verify
+        run: |
+          test -d "dist/TMetric Lite Stock.app"
+          ARCHS="$(lipo -archs "dist/TMetric Lite Stock.app/Contents/MacOS/TMetricLite")"
+          echo "$ARCHS"
+          echo "$ARCHS" | grep -q x86_64
+          echo "$ARCHS" | grep -q arm64
+          codesign --verify --deep --strict "dist/TMetric Lite Stock.app"
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: TMetric-Lite-Stock-v1.2-Universal2
+          path: |
+            dist/TMetric-Lite-Stock-v1.2-Universal2.zip
+            dist/TMetric-Lite-Stock-v1.2-Universal2.zip.sha256
+          if-no-files-found: error
